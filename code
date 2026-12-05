@@ -1,0 +1,167 @@
+const PROP_KEY = 'MULTI_SHEET_FORMAT_TEMPLATES_V1';
+
+/**
+ * 保護したい「シート名」と「範囲」の一覧
+ * 任意のシート名と範囲を好きなだけ追加できます
+ */
+const PROTECTED_TARGETS = [
+  { sheetName: 'シート1', rangeA1: 'A2:E100' },
+  { sheetName: '売上管理', rangeA1: 'B3:H200' }
+  // 必要に応じて行を追加してください
+];
+
+/**
+ * カスタムメニューを追加（スプレッドシートを開いたときに表示）
+ */
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('書式保護')
+    .addItem('登録した全範囲の書式を保存', 'saveAllProtectedFormats')
+    .addItem('現在選択中の範囲の書式を保存（このシート専用）', 'saveActiveSelectionFormat')
+    .addItem('登録した全範囲の書式を今すぐ復元', 'restoreAllProtectedFormats')
+    .addToUi();
+}
+
+/**
+ * PROTECTED_TARGETS に登録した全シート・全範囲の書式を保存する
+ */
+function saveAllProtectedFormats() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const store = getTemplateStore();
+  let savedCount = 0;
+
+  PROTECTED_TARGETS.forEach(cfg => {
+    const sheet = ss.getSheetByName(cfg.sheetName);
+    if (!sheet) return;
+
+    const range = sheet.getRange(cfg.rangeA1);
+    const key = makeKey(cfg.sheetName, range.getA1Notation());
+    store[key] = captureRangeFormat(range);
+    savedCount++;
+  });
+
+  PropertiesService.getDocumentProperties().setProperty(PROP_KEY, JSON.stringify(store));
+  SpreadsheetApp.getUi().alert(`${savedCount} 件の書式テンプレートを保存しました。`);
+}
+
+/**
+ * 今アクティブなシート＋選択範囲の書式を保存する（シート名をコードに書かずに使える）
+ */
+function saveActiveSelectionFormat() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getActiveSheet();
+  const range = ss.getActiveRange();
+  if (!sheet || !range) return;
+
+  const sheetName = sheet.getName();
+  const rangeA1 = range.getA1Notation();
+  const store = getTemplateStore();
+  const key = makeKey(sheetName, rangeA1);
+
+  store[key] = captureRangeFormat(range);
+  PropertiesService.getDocumentProperties().setProperty(PROP_KEY, JSON.stringify(store));
+
+  SpreadsheetApp.getUi().alert(`「${sheetName}」の「${rangeA1}」の書式を保存しました。`);
+}
+
+/**
+ * 保存済みの全範囲の書式を手動で復元する
+ */
+function restoreAllProtectedFormats() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const store = getTemplateStore();
+  let restoredCount = 0;
+
+  Object.keys(store).forEach(key => {
+    const tpl = store[key];
+    const sheet = ss.getSheetByName(tpl.sheetName);
+    if (!sheet) return;
+
+    const range = sheet.getRange(tpl.rangeA1);
+    applyRangeFormat(range, tpl);
+    restoredCount++;
+  });
+
+  SpreadsheetApp.getUi().alert(`${restoredCount} 件の範囲の書式を復元しました。`);
+}
+
+/**
+ * セル編集時に、該当するシート・範囲の書式だけを自動復元する
+ */
+function onEdit(e) {
+  if (!e || !e.range) return;
+  const sheet = e.range.getSheet();
+  const sheetName = sheet.getName();
+  const store = getTemplateStore();
+
+  Object.keys(store).forEach(key => {
+    const tpl = store[key];
+    if (tpl.sheetName !== sheetName) return;
+
+    const targetRange = sheet.getRange(tpl.rangeA1);
+    if (isRangeIntersecting(e.range, targetRange)) {
+      applyRangeFormat(targetRange, tpl);
+    }
+  });
+}
+
+/**
+ * 範囲の書式情報を取得
+ */
+function captureRangeFormat(range) {
+  return {
+    sheetName: range.getSheet().getName(),
+    rangeA1: range.getA1Notation(),
+    fontFamilies: range.getFontFamilies(),
+    fontSizes: range.getFontSizes(),
+    fontWeights: range.getFontWeights(),
+    fontStyles: range.getFontStyles(),
+    fontLines: range.getFontLines(),
+    fontColors: range.getFontColors(),
+    backgrounds: range.getBackgrounds(),
+    horizontalAlignments: range.getHorizontalAlignments(),
+    verticalAlignments: range.getVerticalAlignments(),
+    wraps: range.getWraps(),
+    numberFormats: range.getNumberFormats()
+  };
+}
+
+/**
+ * 保存した書式情報を範囲へ適用
+ */
+function applyRangeFormat(range, t) {
+  range.setFontFamilies(t.fontFamilies);
+  range.setFontSizes(t.fontSizes);
+  range.setFontWeights(t.fontWeights);
+  range.setFontStyles(t.fontStyles);
+  range.setFontLines(t.fontLines);
+  range.setFontColors(t.fontColors);
+  range.setBackgrounds(t.backgrounds);
+  range.setHorizontalAlignments(t.horizontalAlignments);
+  range.setVerticalAlignments(t.verticalAlignments);
+  range.setWraps(t.wraps);
+  range.setNumberFormats(t.numberFormats);
+}
+
+function getTemplateStore() {
+  const raw = PropertiesService.getDocumentProperties().getProperty(PROP_KEY);
+  if (!raw) return {};
+  try {
+    return JSON.parse(raw);
+  } catch (err) {
+    return {};
+  }
+}
+
+function makeKey(sheetName, rangeA1) {
+  return `${sheetName}!!${rangeA1}`;
+}
+
+function isRangeIntersecting(r1, r2) {
+  return !(
+    r1.getLastRow() < r2.getRow() ||
+    r1.getRow() > r2.getLastRow() ||
+    r1.getLastColumn() < r2.getColumn() ||
+    r1.getColumn() > r2.getLastColumn()
+  );
+}
