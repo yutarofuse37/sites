@@ -951,25 +951,24 @@ a.pub-venue {
   }
 
   .hero {
-    flex-direction: column;
-    min-height: 0;
+    min-height: clamp(16.5rem, 66vw, 21rem);
   }
 
   .hero__board {
-    position: relative;
-    inset: auto;
+    inset: 0;
     width: 100%;
-    height: 16rem;
-    order: 2;
     clip-path: none;
   }
 
   .hero__panel {
-    width: 100%;
-    order: 1;
-    margin: 0;
+    align-items: flex-end;
     padding: 2rem 1.2rem 1.7rem;
-    background: var(--board-deep);
+    background: linear-gradient(
+      180deg,
+      rgba(16, 25, 20, 0.08) 0%,
+      rgba(16, 25, 20, 0.7) 54%,
+      rgba(16, 25, 20, 0.94) 100%
+    );
   }
 
   .hero__copy {
@@ -981,12 +980,11 @@ a.pub-venue {
     object-position: 62% 34%;
   }
 
-  .hero__copy {
-    max-width: none;
-  }
-
+  .hero__name,
   .hero__reading {
-    white-space: nowrap;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .site-header__inner {
