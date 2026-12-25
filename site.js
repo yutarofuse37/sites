@@ -12,25 +12,16 @@
 
   const privateLink = document.querySelector("[data-private-link]");
   const privateTrigger = document.querySelector("[data-private-trigger]");
-  const privateSessionKey = "sites_private_unlocked";
-
-  const revealPrivate = (focus = false) => {
+  const revealPrivate = () => {
     if (!privateLink) return;
     privateLink.hidden = false;
-    try {
-      sessionStorage.setItem(privateSessionKey, "1");
-    } catch {
-      // The command still works when browser storage is unavailable.
-    }
-    if (focus) privateLink.focus();
+    privateLink.focus();
   };
 
-  try {
-    if (document.body.dataset.page === "private" || sessionStorage.getItem(privateSessionKey) === "1") {
-      revealPrivate();
-    }
-  } catch {
-    if (document.body.dataset.page === "private") revealPrivate();
+  if (privateLink && document.body.dataset.page !== "private") {
+    window.addEventListener("pagehide", () => {
+      privateLink.hidden = true;
+    });
   }
 
   if (privateLink) {
@@ -40,7 +31,7 @@
           event.target.closest?.("input, textarea, select, [contenteditable]")) return;
       const now = Date.now();
       if (event.key === "7" && firstKeyTime && now - firstKeyTime < 3000) {
-        revealPrivate(true);
+        revealPrivate();
       }
       firstKeyTime = event.key === "3" ? now : 0;
     });
@@ -52,7 +43,7 @@
       tapCount = now - lastTapTime < 1500 ? tapCount + 1 : 1;
       lastTapTime = now;
       if (tapCount === 3) {
-        revealPrivate(true);
+        revealPrivate();
         tapCount = 0;
       }
     });
