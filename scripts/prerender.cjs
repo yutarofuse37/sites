@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
- * Prerender home/papers content into static HTML so crawlers see real text
+ * Prerender public pages into static HTML so crawlers see real text
  * without waiting for client-side JS. site.js still replaces #content at runtime.
  */
 const fs = require("fs");
 const path = require("path");
+const renderPrivateContent = require("../private-content.js");
 
 const root = path.resolve(__dirname, "..");
 
@@ -296,12 +297,13 @@ const injectContent = (htmlPath, contentHtml, pageClass = "page") => {
   const absolute = path.join(root, htmlPath);
   let html = fs.readFileSync(absolute, "utf8");
   const replacement = `<main class="${pageClass}" id="content">${contentHtml}\n    </main>`;
-  if (!/<main class="page(?: page--home)?" id="content">/.test(html)) {
+  const contentPattern = /<main class="page(?: page--(?:home|private))?" id="content">[\s\S]*?<\/main>/;
+  if (!contentPattern.test(html)) {
     throw new Error(`Missing content main in ${htmlPath}`);
   }
   html = html.replace(
-    /<main class="page(?: page--home)?" id="content">[\s\S]*?<\/main>/,
-    replacement
+    contentPattern,
+    () => replacement
   );
   // Drop noscript duplicate once real content is present
   html = html.replace(/<noscript>[\s\S]*?<\/noscript>\s*/g, "");
@@ -318,8 +320,13 @@ const siteEn = JSON.parse(
 const papers = JSON.parse(
   fs.readFileSync(path.join(root, "data/papers.json"), "utf8")
 );
+const privateData = JSON.parse(
+  fs.readFileSync(path.join(root, "data/private.json"), "utf8")
+);
 
 injectContent("index.html", renderHome(siteJa, "ja"), "page page--home");
 injectContent("en/index.html", renderHome(siteEn, "en"), "page page--home");
 injectContent("papers.html", renderPapers(papers, "ja"));
 injectContent("en/papers.html", renderPapers(papers, "en"));
+injectContent("private.html", renderPrivateContent(privateData, "ja"), "page page--private");
+injectContent("en/private.html", renderPrivateContent(privateData, "en"), "page page--private");

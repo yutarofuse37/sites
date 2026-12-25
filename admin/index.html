@@ -12,14 +12,14 @@
       href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./admin.css?v=20260825a" />
+    <link rel="stylesheet" href="./admin.css?v=20261225g" />
   </head>
   <body>
     <header class="top">
       <div class="top__inner">
-        <strong>サイト編集</strong>
+        <a class="brand" href="./index.html"><span class="brand__mark">YF</span><span>サイト管理</span></a>
         <div class="top__actions">
-          <a href="../index.html">サイトを見る</a>
+          <a href="../private.html" target="_blank" rel="noopener">Privateを見る ↗</a>
           <button type="button" id="logout-btn" class="btn btn--ghost" hidden>
             ログアウト
           </button>
@@ -28,14 +28,16 @@
     </header>
 
     <main class="wrap">
-      <section id="login-view" class="card">
-        <h1>GitHub トークンでログイン</h1>
-        <p>
-          GitHub の「Sign in with GitHub」ボタンは別サーバーが必要なため使えません。
-          代わりに <strong>Personal Access Token</strong> を使います（1回作ればOK）。
-        </p>
-
-        <ol class="steps">
+      <section id="login-view" class="card login-card">
+        <h1>コンテンツ管理</h1>
+        <button type="button" id="preview-btn" class="btn btn--primary local-start" hidden>
+          ローカルで編集を始める →
+        </button>
+        <h2>GitHubで編集</h2>
+        <p>初回のみ GitHub のアクセストークンを入力すると、このブラウザで続けて編集できます。</p>
+        <details>
+          <summary>トークンの作り方</summary>
+          <ol class="steps">
           <li>
             <a
               href="https://github.com/settings/personal-access-tokens/new"
@@ -52,7 +54,8 @@
             write</strong>
           </li>
           <li>Generate token して、表示されたトークンを下に貼る</li>
-        </ol>
+          </ol>
+        </details>
 
         <label class="field">
           <span>Personal Access Token</span>
@@ -73,9 +76,9 @@
 
       <section id="editor-view" hidden>
         <div class="toolbar">
-          <p id="status" class="status">読み込み中…</p>
+          <div class="toolbar__state"><strong id="editor-mode">編集モード</strong><p id="status" class="status" role="status" aria-live="polite">読み込み中…</p></div>
           <div class="toolbar__right">
-            <div class="lang-edit" aria-label="編集言語">
+            <div class="lang-edit" id="lang-edit" aria-label="編集言語">
               <button type="button" class="tab is-active" id="lang-ja" data-edit-lang="ja">
                 日本語
               </button>
@@ -83,28 +86,42 @@
                 English
               </button>
             </div>
-            <button type="button" id="save-btn" class="btn btn--primary">
-              GitHub に保存
+            <details class="draft-menu"><summary>下書き</summary><div class="draft-menu__items">
+              <button type="button" id="draft-btn" class="btn btn--small" hidden>ダウンロード</button>
+              <label class="draft-import">ファイルを読み込む<input type="file" id="draft-import" accept="application/json,.json" /></label>
+            </div></details>
+            <button type="button" id="save-btn" class="btn btn--primary" disabled>
+              全ての変更を保存
             </button>
           </div>
         </div>
-
-        <nav class="tabs" aria-label="編集タブ">
-          <button type="button" class="tab is-active" data-tab="profile">
-            プロフィール
-          </button>
-          <button type="button" class="tab" data-tab="education">学歴</button>
-          <button type="button" class="tab" data-tab="experience">経歴</button>
-          <button type="button" class="tab" data-tab="papers">論文</button>
-        </nav>
-
-        <div id="panel-profile" class="panel card"></div>
-        <div id="panel-education" class="panel card" hidden></div>
-        <div id="panel-experience" class="panel card" hidden></div>
-        <div id="panel-papers" class="panel card" hidden></div>
+        <div class="editor-layout">
+          <aside class="editor-sidebar">
+            <nav class="tabs" aria-label="編集タブ">
+              <span class="tabs__label">コンテンツ</span>
+              <button type="button" class="tab is-active" data-tab="candidates">自動更新候補 <span id="candidate-nav-count" class="nav-count" hidden></span></button>
+              <button type="button" class="tab" data-tab="private">Private <span id="private-nav-count" class="nav-count" hidden></span></button>
+              <button type="button" class="tab" data-tab="papers">論文・発表</button>
+              <span class="tabs__label">プロフィール</span>
+              <button type="button" class="tab" data-tab="profile">自己紹介</button>
+              <button type="button" class="tab" data-tab="education">学歴</button>
+              <button type="button" class="tab" data-tab="experience">経歴</button>
+            </nav>
+            <p class="editor-hint" id="editor-hint"></p>
+          </aside>
+          <div class="editor-content">
+            <div id="panel-profile" class="panel card" hidden></div>
+            <div id="panel-education" class="panel card" hidden></div>
+            <div id="panel-experience" class="panel card" hidden></div>
+            <div id="panel-papers" class="panel card" hidden></div>
+            <div id="panel-private" class="panel card" hidden></div>
+            <div id="panel-candidates" class="panel card"></div>
+          </div>
+        </div>
       </section>
     </main>
 
-    <script src="./admin.js?v=20260902a"></script>
+    <script src="../private-content.js?v=20261225g"></script>
+    <script src="./admin.js?v=20261225g"></script>
   </body>
 </html>

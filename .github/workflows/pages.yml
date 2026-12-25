@@ -25,9 +25,10 @@ jobs:
         run: |
           node scripts/prerender.cjs
           mkdir -p _site
-          cp index.html papers.html styles.css site.js favicon.svg .nojekyll robots.txt sitemap.xml googlefa359d70c6b997ed.html _site/
+          cp index.html papers.html private.html styles.css site.js private-content.js favicon.svg .nojekyll robots.txt sitemap.xml googlefa359d70c6b997ed.html _site/
           cp -r data admin en assets _site/
           rm -f _site/admin/config.yml
+          rm -f _site/data/private.json
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

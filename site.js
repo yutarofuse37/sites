@@ -10,6 +10,54 @@
   const base = lang === "en" ? "../" : "./";
   const enBase = lang === "en" ? "./" : "./en/";
 
+  const privateLink = document.querySelector("[data-private-link]");
+  const privateTrigger = document.querySelector("[data-private-trigger]");
+  const privateSessionKey = "sites_private_unlocked";
+
+  const revealPrivate = (focus = false) => {
+    if (!privateLink) return;
+    privateLink.hidden = false;
+    try {
+      sessionStorage.setItem(privateSessionKey, "1");
+    } catch {
+      // The command still works when browser storage is unavailable.
+    }
+    if (focus) privateLink.focus();
+  };
+
+  try {
+    if (document.body.dataset.page === "private" || sessionStorage.getItem(privateSessionKey) === "1") {
+      revealPrivate();
+    }
+  } catch {
+    if (document.body.dataset.page === "private") revealPrivate();
+  }
+
+  if (privateLink) {
+    let firstKeyTime = 0;
+    document.addEventListener("keydown", (event) => {
+      if (event.repeat || event.ctrlKey || event.metaKey || event.altKey ||
+          event.target.closest?.("input, textarea, select, [contenteditable]")) return;
+      const now = Date.now();
+      if (event.key === "7" && firstKeyTime && now - firstKeyTime < 3000) {
+        revealPrivate(true);
+      }
+      firstKeyTime = event.key === "3" ? now : 0;
+    });
+
+    let tapCount = 0;
+    let lastTapTime = 0;
+    privateTrigger?.addEventListener("click", () => {
+      const now = Date.now();
+      tapCount = now - lastTapTime < 1500 ? tapCount + 1 : 1;
+      lastTapTime = now;
+      if (tapCount === 3) {
+        revealPrivate(true);
+        tapCount = 0;
+      }
+    });
+  }
+
   const copy =
     lang === "en"
       ? {
@@ -327,12 +375,13 @@
 
   const papersUrl =
     lang === "en" ? "../data/papers.json" : "./data/papers.json";
+  const privateUrl = `${base}data/private.json`;
 
   // Wire language switcher hrefs if present
   document.querySelectorAll("[data-lang-link]").forEach((el) => {
     const target = el.getAttribute("data-lang-link");
     const page = document.body.dataset.page || "home";
-    const file = page === "papers" ? "papers.html" : "index.html";
+    const file = { papers: "papers.html", private: "private.html" }[page] || "index.html";
     el.href = target === "en" ? `${enBase}${file}` : `${base}${file}`;
   });
 
@@ -362,6 +411,18 @@
   if (page === "papers") {
     loadJson(papersUrl)
       .then((data) => renderPapers(data, root))
+      .catch((error) => {
+        console.error(error);
+        showLoadError();
+      });
+  } else if (page === "private") {
+    // The deployed Private page already contains the rendered portfolio.
+    // Its content JSON is omitted from the published asset directory.
+    if (hasPrerender) return;
+    loadJson(privateUrl)
+      .then((data) => {
+        root.innerHTML = renderPrivateContent(data, lang);
+      })
       .catch((error) => {
         console.error(error);
         showLoadError();

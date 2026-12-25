@@ -6,14 +6,14 @@ This repo is a **static personal website** (plain HTML/CSS/vanilla JS) deployed 
 
 ### Services / how to run
 
-- **Dev server (run this to view the site):** `python3 -m http.server 8080` from the repo root, then open `http://localhost:8080/index.html`. The site renders `#content` client-side by fetching `data/*.json` via `site.js`, so it must be served over HTTP (opening the files via `file://` will not load the JSON).
-- Key routes: `/index.html` (JA home), `/en/index.html` (EN home), `/papers.html` + `/en/papers.html` (Papers/Talks), `/admin/` (content editor).
+- **Dev server (run this to view the site):** `python3 -m http.server 8080 --bind 127.0.0.1` from the repo root, then open `http://localhost:8080/index.html`. The site renders `#content` client-side by fetching `data/*.json` via `site.js`, so it must be served over HTTP (opening the files via `file://` will not load the JSON). Keep the preview loopback-only because the editor may load local activity candidates.
+- **Local editor with saving:** `python3 scripts/dev-server.py --port 8080` serves the same routes and supports saving the four content JSON files and portfolio images locally without GitHub authentication.
+- Key routes: `/index.html` (JA home), `/en/index.html` (EN home), `/papers.html` + `/en/papers.html` (Papers/Talks), `/private.html` + `/en/private.html` (personal portfolio), `/admin/` (content editor).
 - **Bilingual switching is URL-based**, not in-page toggling: the JA and EN versions live at separate paths (`/` vs `/en/`). The header "JA | EN" links navigate between them.
 
 ### Build
 
-- `node scripts/prerender.cjs` prerenders the JSON content into the 4 HTML files (`index.html`, `en/index.html`, `papers.html`, `en/papers.html`) **in place** so crawlers see real text. It edits git-tracked source files, so revert with `git checkout -- index.html en/index.html papers.html en/papers.html` after a local build test if you don't intend to commit the prerendered output.
-- Gotcha: the GitHub Pages workflow (`.github/workflows/pages.yml`) invokes `node scripts/prerender.mjs`, but the script on disk is `scripts/prerender.cjs`. Run the `.cjs` file locally.
+- `node scripts/prerender.cjs` prerenders the JSON content into all six public HTML files **in place** so crawlers see real text. To test without modifying source files, run the build in a temporary copy of the repository. The GitHub Pages workflow (`.github/workflows/pages.yml`) runs the same script.
 
 ### Testing notes
 

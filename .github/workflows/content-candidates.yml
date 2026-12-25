@@ -1,0 +1,65 @@
+name: Collect content candidates
+
+on:
+  schedule:
+    - cron: '17 21 * * *'
+  workflow_dispatch:
+    inputs:
+      backfill_soccer:
+        description: Check older public videos on the soccer club channel
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: content-candidates
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Retrieve previous candidate report
+        run: |
+          candidate_ref="$(git ls-remote --heads origin refs/heads/content-candidates)"
+          if [ -n "$candidate_ref" ]; then
+            git fetch --no-tags origin refs/heads/content-candidates:refs/remotes/origin/content-candidates
+            if git cat-file -e origin/content-candidates:automation/candidates.json 2>/dev/null; then
+              git show origin/content-candidates:automation/candidates.json > "$RUNNER_TEMP/previous-candidates.json"
+            fi
+          fi
+
+      - name: Collect public metadata for review
+        env:
+          BACKFILL_SOCCER: ${{ inputs.backfill_soccer }}
+        run: |
+          args=(--output "$RUNNER_TEMP/candidates.json" --previous "$RUNNER_TEMP/previous-candidates.json")
+          if [ ! -f "$RUNNER_TEMP/previous-candidates.json" ] || [ "$BACKFILL_SOCCER" = true ]; then
+            args+=(--backfill-soccer)
+          fi
+          node scripts/collect-content.cjs "${args[@]}"
+
+      - name: Save the report on the review branch
+        run: |
+          if git show-ref --verify --quiet refs/remotes/origin/content-candidates; then
+            git switch --no-track -c content-candidates origin/content-candidates
+          else
+            git switch -c content-candidates
+          fi
+          mkdir -p automation
+          cp "$RUNNER_TEMP/candidates.json" automation/candidates.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f automation/candidates.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Refresh content candidates for review'
+            git push origin HEAD:refs/heads/content-candidates
+          fi

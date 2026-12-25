@@ -44,7 +44,7 @@
       href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./styles.css?v=20261221a" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -79,6 +79,7 @@
         <nav class="nav" aria-label="メインナビ">
           <a class="is-active" href="./index.html">Home</a>
           <a href="./papers.html">Papers/Talks</a>
+          <a data-private-link href="./private.html" hidden>Private</a>
           <span class="lang-switch" aria-label="Language">
             <a class="is-active" href="./index.html">JA</a>
             <a data-lang-link="en" href="./en/index.html">EN</a>
@@ -99,9 +100,9 @@
     </noscript>
 
     <footer class="site-footer">
-      <p>© <span id="year"></span> Yutaro Fuse</p>
+      <p>© <span id="year"></span> <button type="button" class="private-trigger" data-private-trigger>Yutaro Fuse</button></p>
     </footer>
 
-    <script src="./site.js"></script>
+    <script src="./site.js?v=20261221a"></script>
   </body>
 </html>
