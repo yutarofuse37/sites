@@ -185,8 +185,12 @@ const renderHome = (data, lang) => {
     .join("");
 
   const urlNote = String(p.url_note || "").trim();
+  const privateLinkLabel = lang === "ja" ? "37（Privateを開く）" : "37 (Open Private)";
   const urlNoteHtml = urlNote
-    ? `<p class="site-note">${escapeHtml(urlNote)}</p>`
+    ? `<p class="site-note">${escapeHtml(urlNote).replace(
+        /\b37\b/,
+        `<a href="./private.html" rel="nofollow" aria-label="${privateLinkLabel}">37</a>`
+      )}</p>`
     : "";
 
   return `
