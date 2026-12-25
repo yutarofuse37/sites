@@ -33,13 +33,18 @@
           "title": "Approximating Absolute Algebraic Connectivity in Nearly Linear Time",
           "title_ja": "",
           "venue": "44th International Symposium on Theoretical Aspects of Computer Science (STACS 2027), Göttingen, Germany, March 8–12, 2027",
-          "venue_ja": "第44回 Symposium on Theoretical Aspects of Computer Science（STACS 2027），ゲッティンゲン，2027年3月8日–12日",
-          "venue_url": "https://www.stacs-conf.org/",
+          "venue_ja": "第44回 Symposium on Theoretical Aspects of Computer Science（STACS 2027），ゲッティンゲン（ドイツ），2027年3月8日–12日",
+          "venue_url": "https://events.gwdg.de/event/1460/overview",
           "slide_url": "",
           "slide_label": "",
           "note": "",
           "note_ja": "",
-          "links": [],
+          "links": [
+            {
+              "label": "Accepted Papers",
+              "url": "https://events.gwdg.de/event/1460/page/471-accepted-papers"
+            }
+          ],
           "source_id": "conference:stacs-2027:fuse-shimizu-absolute-algebraic-connectivity"
         },
         {
