@@ -100,10 +100,6 @@ body[data-page="home"] .logo:focus-visible {
   opacity: 0.92;
 }
 
-.nav [data-private-link][hidden] {
-  display: none !important;
-}
-
 body[data-page="home"] .nav a {
   color: var(--chalk);
   opacity: 0.88;
@@ -936,23 +932,6 @@ a.pub-venue {
   margin: 0;
   padding-top: 1rem;
   border-top: 1px solid var(--line);
-}
-
-.private-trigger {
-  appearance: none;
-  display: inline;
-  border: 0;
-  padding: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-.private-trigger:focus-visible {
-  outline: 1px solid currentColor;
-  outline-offset: 0.2rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

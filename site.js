@@ -10,45 +10,6 @@
   const base = lang === "en" ? "../" : "./";
   const enBase = lang === "en" ? "./" : "./en/";
 
-  const privateLink = document.querySelector("[data-private-link]");
-  const privateTrigger = document.querySelector("[data-private-trigger]");
-  const revealPrivate = () => {
-    if (!privateLink) return;
-    privateLink.hidden = false;
-    privateLink.focus();
-  };
-
-  if (privateLink && document.body.dataset.page !== "private") {
-    window.addEventListener("pagehide", () => {
-      privateLink.hidden = true;
-    });
-  }
-
-  if (privateLink) {
-    let firstKeyTime = 0;
-    document.addEventListener("keydown", (event) => {
-      if (event.repeat || event.ctrlKey || event.metaKey || event.altKey ||
-          event.target.closest?.("input, textarea, select, [contenteditable]")) return;
-      const now = Date.now();
-      if (event.key === "7" && firstKeyTime && now - firstKeyTime < 3000) {
-        revealPrivate();
-      }
-      firstKeyTime = event.key === "3" ? now : 0;
-    });
-
-    let tapCount = 0;
-    let lastTapTime = 0;
-    privateTrigger?.addEventListener("click", () => {
-      const now = Date.now();
-      tapCount = now - lastTapTime < 1500 ? tapCount + 1 : 1;
-      lastTapTime = now;
-      if (tapCount === 3) {
-        revealPrivate();
-        tapCount = 0;
-      }
-    });
-  }
-
   const copy =
     lang === "en"
       ? {
