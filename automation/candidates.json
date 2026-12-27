@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-12-26T01:11:54.309Z",
+  "generated_at": "2026-12-27T00:50:02.872Z",
   "soccer_history_pending": false,
   "papers": [],
   "projects": [
@@ -47,6 +47,7 @@
   ],
   "warnings": [
     "researchmap (papers): HTTP 403",
-    "researchmap (presentations): HTTP 403"
+    "researchmap (presentations): HTTP 403",
+    "GitHub page 1: HTTP 403"
   ]
 }
