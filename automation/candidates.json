@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-12-29T03:42:39.572Z",
+  "generated_at": "2026-12-30T01:52:52.972Z",
   "soccer_history_pending": false,
   "papers": [],
   "projects": [
@@ -47,7 +47,6 @@
   ],
   "warnings": [
     "researchmap (papers): HTTP 403",
-    "researchmap (presentations): HTTP 403",
-    "東京科学大学サッカー部 YouTube: HTTP 503"
+    "researchmap (presentations): HTTP 403"
   ]
 }
