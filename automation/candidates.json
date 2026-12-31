@@ -1,9 +1,30 @@
 {
   "version": 1,
-  "generated_at": "2026-12-30T01:52:52.972Z",
+  "generated_at": "2026-12-31T01:43:59.654Z",
   "soccer_history_pending": false,
   "papers": [],
   "projects": [
+    {
+      "id": "youtube:Gxz1wx6NHl8",
+      "source": "東京科学大学サッカー部 YouTube",
+      "source_url": "https://www.youtube.com/watch?v=Gxz1wx6NHl8",
+      "published_at": "2026-12-30",
+      "review_note": "公開動画の説明欄のクレジット: 「編集：M2　布施」。ご本人の担当内容を確認してから掲載してください。",
+      "item": {
+        "source_id": "youtube:Gxz1wx6NHl8",
+        "date": "2026-12-30",
+        "title_ja": "ハイライト:日本大学生物資源科学部 vs 東京科学大学 2026年度第4回関東大学サッカーリーグ戦 東京・神奈川 3部 第15節 2026/10/11",
+        "title": "",
+        "category_ja": "映像制作",
+        "category": "Video production",
+        "description_ja": "東京科学大学サッカー部公式YouTube掲載映像（2026-12-30公開）。",
+        "description": "Video published on the official Science Tokyo soccer club YouTube channel on 2026-12-30.",
+        "url": "https://www.youtube.com/watch?v=Gxz1wx6NHl8",
+        "image": "https://i4.ytimg.com/vi/Gxz1wx6NHl8/hqdefault.jpg",
+        "image_alt_ja": "ハイライト:日本大学生物資源科学部 vs 東京科学大学 2026年度第4回関東大学サッカーリーグ戦 東京・神奈川 3部 第15節 2026/10/11のサムネイル",
+        "image_alt": "Official video thumbnail"
+      }
+    },
     {
       "id": "github:1420701924",
       "source": "GitHub",
